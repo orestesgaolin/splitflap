@@ -26,6 +26,10 @@
 #include "display_task.h"
 #include "serial_task.h"
 
+#if HTTP_SERVER
+#include "http_server_task.h"
+#endif
+
 Configuration config;
 
 SplitflapTask splitflapTask(1, LedMode::AUTO);
@@ -48,6 +52,10 @@ MQTTTask mqttTask(splitflapTask, displayTask, serialTask, 0);
 #if HTTP
 #include "http_task.h"
 HTTPTask httpTask(splitflapTask, displayTask, serialTask, 0);
+#endif
+
+#if HTTP_SERVER
+HTTPServerTask httpServerTask(splitflapTask, displayTask, serialTask, 0);
 #endif
 
 void setup() {
@@ -78,6 +86,10 @@ void setup() {
 
   #if HTTP
   httpTask.begin();
+  #endif
+
+  #if HTTP_SERVER
+  httpServerTask.begin();
   #endif
 
   #ifdef CHAINLINK_BASE

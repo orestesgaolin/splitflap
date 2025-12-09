@@ -499,6 +499,24 @@ The driver firmware is written using PlatformIO with the Arduino framework and i
 
 The firmware implements a closed-loop controller that accepts letters as input over USB serial and drives the stepper motors using a precomputed acceleration ramp for smooth control. The firmware automatically calibrates the spool position at startup, using the hall-effect magnetic sensor, and will automatically recalibrate itself if it ever detects that the spool position has gotten out of sync. If a commanded rotation is expected to bring the spool past the "home" position, it will confirm that the sensor is triggered neither too early nor too late; otherwise it will search for the "home" position to get in sync before continuing to the desired letter.
 
+#### HTTP server (optional)
+Set `HTTP_SERVER=true` in `platformio.ini` to compile in a lightweight web server that listens for JSON `POST` requests on `http://<device>/text`. The server uses the Wi-Fi credentials from `secrets.h` and applies any received `text` (truncated to `NUM_MODULES` characters) to the display immediately. Optional booleans `force_full_rotation` and `default_unspecified_home` mirror the parameters exposed over serial/MQTT.
+
+Example request (assuming the device advertises `splitflap.local`):
+
+```bash
+curl -X POST http://splitflap.local/text \
+  -H "Content-Type: application/json" \
+  -d '{"text":"HELLO WORLD"}'
+```
+
+Every response is JSON and includes the characters that were actually queued, making it easy to verify what the display will show from scripts or browser-based tools (CORS headers are enabled out of the box).
+
+Available endpoints:
+- `POST /text` - queue new characters, same as above.
+- `GET /status` - returns the current mode, uptime, per-module states, and (when available) Chainlink loopback status.
+- `POST /calibrate` - triggers a full re-home/reset cycle; the server replies with `202 Accepted` once the command is queued.
+
 ### Serial protocol
 In order for a computer to communicate with the splitflap, it appears as a USB serial device.
 
