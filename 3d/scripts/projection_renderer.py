@@ -103,7 +103,7 @@ class Renderer(object):
         logging.debug('Component %d has no geometry', i)
         return None
 
-    def render_svgs(self, panelize_quantity):
+    def render_svgs(self, panelize_quantity, output_file_name='combined.svg'):
         assert panelize_quantity == 1 or panelize_quantity % 2 == 0, 'Panelize quantity must be 1 or an even number'
         outputs = self._get_extracted_outputs()
         num_components = int(outputs['num_components'])
@@ -120,7 +120,7 @@ class Renderer(object):
                         svg_output = svg_processor
                     elif svg_processor is not None:
                         svg_output.import_paths(svg_processor)
-        output_file_path = os.path.join(self.output_folder, 'combined.svg')
+        output_file_path = os.path.join(self.output_folder, output_file_name)
         svg_output.write(output_file_path)
         return output_file_path, outputs
 

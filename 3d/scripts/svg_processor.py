@@ -124,6 +124,45 @@ class SvgProcessor(object):
                     'stroke-width': '0.1',
                 })
 
+    def apply_invert_colors_style(self):
+        """Invert colors for preview: black background, white letters, blue cut lines.
+
+        This assumes `apply_laser_cut_style` has already been called so cut paths
+        use the standard blue stroke and thin stroke-width. Those are preserved
+        as-is; other paths are treated as letters/etch geometry and turned white.
+        """
+
+        # Ensure we have a valid viewBox to size the background rectangle
+        vb = self.get_viewbox()
+
+        # Insert a black background rectangle covering the entire viewBox
+        rect = self.dom.createElement('rect')
+        rect.setAttribute('x', str(vb[0]))
+        rect.setAttribute('y', str(vb[1]))
+        rect.setAttribute('width', str(vb[2]))
+        rect.setAttribute('height', str(vb[3]))
+        rect.setAttribute('fill', '#000000')
+
+        # Put background as the first element inside the SVG node
+        if self.svg_node.firstChild is not None:
+            self.svg_node.insertBefore(rect, self.svg_node.firstChild)
+        else:
+            self.svg_node.appendChild(rect)
+
+        # Recolor non-cut paths to white letters; keep cut lines blue
+        for path in self.svg_node.getElementsByTagName('path'):
+            stroke = path.getAttribute('stroke') if path.hasAttribute('stroke') else None
+            stroke_width = path.getAttribute('stroke-width') if path.hasAttribute('stroke-width') else None
+
+            # Cut lines: already styled as blue thin strokes; leave unchanged
+            if stroke == '#0000ff' and stroke_width == '0.1':
+                path.setAttribute('stroke', "#dcdcff")
+                continue
+
+            # Treat everything else as letter/etch geometry: make it solid white
+            path.setAttribute('fill', '#ffffff')
+            path.setAttribute('stroke', 'none')
+
     def import_paths(self, from_svg_processor):
         for path in from_svg_processor.svg_node.getElementsByTagName('path'):
             output_node = self.dom.importNode(path, True)

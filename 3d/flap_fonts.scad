@@ -17,6 +17,7 @@
 include<flap_dimensions.scad>;
 
 use<fonts/roboto/RobotoCondensed-Regular.ttf>;
+use<fonts/WU3Segments/WU3Segments-Regular.ttf>;
 use<fonts/Epilogue/Epilogue-VariableFont_wght.ttf>;
 
 // To try other experimental fonts, download fonts from Google Fonts to these locations and add `use` statements
@@ -28,7 +29,7 @@ use<fonts/Epilogue/Epilogue-VariableFont_wght.ttf>;
 // Configurable parameters
 // -----------------------
 
-font_preset = "Epilogue";       // See available presets below
+font_preset = "PTSansNarrow";       // See available presets below
 letter_gap_comp = true;         // Shifts letter positions to compensate for gap between flaps
 
 // ---------------------------
@@ -158,9 +159,23 @@ _font_settings = [
     "Righteous", [
         "font", "Righteous",
         "height", 0.6,
-        "width", 1,
+        "width", 0.94,
         "offset_x", 0,
         "offset_y", 0,
+        "overrides", [
+            // ["@", 0, 4, 0.65, 0.8],
+            // ["Q", 0, 4, 0.6],
+        ],
+        // "color_height", 0.455,
+        // "color_offset_y", 1.4,
+    ],
+
+    "WU3Segments", [
+        "font", "WU3Segments-Regular",
+        "height", 0.8,
+        "width", 0.84,
+        "offset_x", 0,
+        "offset_y", 14,
         "overrides", [
             // ["@", 0, 4, 0.65, 0.8],
             // ["Q", 0, 4, 0.6],

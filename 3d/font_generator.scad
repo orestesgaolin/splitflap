@@ -66,6 +66,7 @@ bleed = 0;                      // Amount of bleed (in mm) for text to expand be
 
 flap_color = [1,1,1];
 letter_color = [0,0,0];
+invert_colors = false;         // When true, swap flap_color and letter_color for output
 print_3d = false;
 
 render_alignment_marks = false; // Whether to render markings to help with alignment/registration (e.g. for screen printing)
@@ -85,6 +86,11 @@ kerf_width = 0;
 render_fill = false;
 
 flap_gap = get_flap_gap();
+
+// If requested by the driving script, invert the effective colors so that
+// letters are rendered white on a black background instead of black on white.
+effective_flap_color = invert_colors ? letter_color : flap_color;
+effective_letter_color = invert_colors ? flap_color : letter_color;
 
 assert(!(layout_mode != MODE_DOUBLE_SIDED && render_alignment_marks), "Alignment marks are only supported with duplex double-sided layout mode");
 
@@ -117,12 +123,12 @@ module flap_pos(i) {
 }
 
 module configured_flap(index, flap, front_letter, back_letter) {
-    flap_with_letters(flap_color, letter_color, index, flap_gap, flap=flap, front_letter=front_letter, back_letter=back_letter, bleed=bleed, print_3d=print_3d);
+    flap_with_letters(effective_flap_color, effective_letter_color, index, flap_gap, flap=flap, front_letter=front_letter, back_letter=back_letter, bleed=bleed, print_3d=print_3d);
 
     if (layout_mode == MODE_FULL_FONT) {
         translate([0, -flap_pin_width -flap_gap, 0]) {
             rotate([180,0,0]) {
-                flap_with_letters(flap_color, letter_color, index - 1, flap_gap, flap=flap, front_letter=back_letter, back_letter=front_letter, bleed=bleed, print_3d=print_3d);
+                flap_with_letters(effective_flap_color, effective_letter_color, index - 1, flap_gap, flap=flap, front_letter=back_letter, back_letter=front_letter, bleed=bleed, print_3d=print_3d);
             }
         }
     }
@@ -130,7 +136,7 @@ module configured_flap(index, flap, front_letter, back_letter) {
     if (layout_mode == MODE_SIDE_BY_SIDE) {
         translate([2*flap_width + spacing_x, 0]) {
             rotate([0, 180,0]) {
-                flap_with_letters(flap_color, letter_color, index, flap_gap, flap=flap, front_letter=back_letter, back_letter=front_letter, bleed=bleed, print_3d=print_3d);
+                flap_with_letters(effective_flap_color, effective_letter_color, index, flap_gap, flap=flap, front_letter=back_letter, back_letter=front_letter, bleed=bleed, print_3d=print_3d);
             }
         }
     }
