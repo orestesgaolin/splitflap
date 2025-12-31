@@ -18,16 +18,18 @@ include <../flap_dimensions.scad>
 use <../splitflap.scad>
 use <../flap.scad>
 
-num_flaps = 40;
+num_flaps = 52;
 containers_x = 1;
 containers_y = 1;
 
-flap_thickness_allowance = 1.1 - flap_thickness;  // fudged, so all flaps are considered 1.1 mm thick
+cut_flap_tabs = false;  // if false, creates rectangular interior cavity
+
+flap_thickness_allowance = 0.6 - flap_thickness;  // fudged, so all flaps are considered 1.1 mm thick
 cavity_top_allowance = 2;  // extra case height above the flaps
 
-flap_clearance = 0.5;  // distance between the flap edges and the case walls
-wall_thickness = 3.5;  // thickness of the case walls around the flaps
-bottom_thickness = 5.0;  // thickness of the bottom of the case, below the flaps
+flap_clearance = 1;  // distance between the flap edges and the case walls
+wall_thickness = 1.5;  // thickness of the case walls around the flaps
+bottom_thickness = 2.0;  // thickness of the bottom of the case, below the flaps
 
 thumb_hole_diameter = 20.0;  // diameter for the thumb hole at the bottom of the case
 pinch_cutout_width = 25.0;  // width of the 'pinch' opening for grabbing flaps
@@ -74,7 +76,7 @@ module case_body() {
         difference() {
             diff = wall_thickness + flap_clearance;
             offset(delta = diff)
-                flap_2d(cut_tabs = false);
+                flap_2d(cut_tabs = cut_flap_tabs);
 
             translate([0, -flap_pin_width/2]) {  // re-centering on bottom edge
                  // bottom left corner fillet
@@ -116,22 +118,24 @@ module flap_cavity() {
     linear_extrude(height = cavity_height + eps)
     flap_position() {
         offset(delta = flap_clearance)
-            flap_2d();
+            flap_2d(cut_tabs = cut_flap_tabs);
 
-        // left, notch bottom
-        notch_fillet();
-
-        // left, notch top
-        notch_top()
+        if (cut_flap_tabs) {
+            // left, notch bottom
             notch_fillet();
 
-        // right, notch bottom
-        notch_right()
-            notch_fillet();
-
-        notch_right()
+            // left, notch top
             notch_top()
                 notch_fillet();
+
+            // right, notch bottom
+            notch_right()
+                notch_fillet();
+
+            notch_right()
+                notch_top()
+                    notch_fillet();
+        }
     }
 }
 
